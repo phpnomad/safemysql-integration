@@ -4,6 +4,8 @@ namespace PHPNomad\SafeMySql\Integration\Tests\Unit;
 
 use PHPNomad\Di\Interfaces\CanReset;
 use PHPNomad\Logger\Interfaces\LoggerStrategy;
+use PHPNomad\SafeMySql\Integration\Strategies\SafeMySqlAtomicOperationStrategy;
+use PHPNomad\SafeMySql\Integration\Strategies\SafeMySqlCoordinatedDatabaseStrategy;
 use PHPNomad\SafeMySql\Integration\Strategies\SafeMySqlDatabaseStrategy;
 use PHPUnit\Framework\TestCase;
 use SafeMySQL;
@@ -80,6 +82,31 @@ class SafeMySqlDatabaseStrategyResetTest extends TestCase
         $strategy->reset();
 
         $this->assertCount(2, $logger->warnings);
+    }
+
+    public function test_reconnect_is_visible_to_every_holder_of_the_safemysql_object(): void
+    {
+        $db = new SafeMySQL($this->requireOptions());
+        $strategy = new SafeMySqlDatabaseStrategy($db, $this->options);
+        $atomic = new SafeMySqlAtomicOperationStrategy($db);
+        $this->kill($this->connectionId($strategy));
+
+        $strategy->reset();
+
+        $this->assertSame(1, $atomic->atomic(fn () => 1));
+        $this->assertSame(1, (int) $db->getOne('SELECT 1'));
+    }
+
+    public function test_coordinated_strategy_reconnect_is_visible_to_other_holders(): void
+    {
+        $db = new SafeMySQL($this->requireOptions());
+        $strategy = new SafeMySqlCoordinatedDatabaseStrategy($db, new ResetRecordingLogger(), $this->options);
+        $atomic = new SafeMySqlAtomicOperationStrategy($db);
+        $this->kill($this->connectionId($strategy));
+
+        $strategy->reset();
+
+        $this->assertSame('ok', $atomic->atomic(fn () => 'ok'));
     }
 
     private function strategy(?LoggerStrategy $logger = null): SafeMySqlDatabaseStrategy

@@ -14,7 +14,8 @@
         "phpnomad/mysql-integration": "^1.3",
         "phpnomad/db": "^2.2.4",
         "phpnomad/datastore": "^2.0",
-        "colshrapnel/safemysql": "^1.0"
+        "colshrapnel/safemysql": "^1.0",
+        "phpnomad/di": "^2.1"
     },
     "require-dev": {
         "phpunit/phpunit": "^9.6",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c510e5a0ba77f71950ba75f8f04a1534",
+    "content-hash": "8b05059a0f344269e8e597defdca3b56",
     "packages": [
         {
             "name": "colshrapnel/safemysql",
@@ -231,16 +231,16 @@
         },
         {
             "name": "phpnomad/di",
-            "version": "2.0.1",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpnomad/di.git",
-                "reference": "2f343769c816c0574a9ed4b39f4bba0335a0de63"
+                "reference": "d4733ca84c201aa68da23cccc87c348193075103"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpnomad/di/zipball/2f343769c816c0574a9ed4b39f4bba0335a0de63",
-                "reference": "2f343769c816c0574a9ed4b39f4bba0335a0de63",
+                "url": "https://api.github.com/repos/phpnomad/di/zipball/d4733ca84c201aa68da23cccc87c348193075103",
+                "reference": "d4733ca84c201aa68da23cccc87c348193075103",
                 "shasum": ""
             },
             "require-dev": {
@@ -265,9 +265,9 @@
             "homepage": "https://github.com/phpnomad/core",
             "support": {
                 "issues": "https://github.com/phpnomad/di/issues",
-                "source": "https://github.com/phpnomad/di/tree/2.0.1"
+                "source": "https://github.com/phpnomad/di/tree/2.1.0"
             },
-            "time": "2026-06-12T10:56:38+00:00"
+            "time": "2026-12-16T01:44:05+00:00"
         },
         {
             "name": "phpnomad/enum-polyfill",

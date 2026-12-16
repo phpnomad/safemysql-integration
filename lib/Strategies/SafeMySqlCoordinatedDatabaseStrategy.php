@@ -31,9 +31,12 @@ class SafeMySqlCoordinatedDatabaseStrategy extends SafeMySqlDatabaseStrategy imp
     private ?mysqli $ownedAttemptMysqli = null;
     private ?Throwable $inactiveAbortEvidence = null;
 
-    public function __construct(SafeMySQL $db, private LoggerStrategy $logger)
+    /**
+     * @param array<string, mixed>|null $options The options the SafeMySQL object was built with. See SafeMySqlDatabaseStrategy.
+     */
+    public function __construct(SafeMySQL $db, private LoggerStrategy $logger, ?array $options = null)
     {
-        parent::__construct($db);
+        parent::__construct($db, $options, $logger);
     }
 
     /** @inheritDoc */

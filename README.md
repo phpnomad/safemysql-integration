@@ -90,6 +90,34 @@ MySQL 8 turns on the `transaction` instrument and the `events_transactions_curre
 
 Deadlocks and lock waits become `CoordinatedOperationConflictException` only after rollback is confirmed. A failed commit or lost ownership can produce `CoordinatedOperationOutcomeUnknownException`. An unconfirmed rollback produces `CoordinatedOperationCleanupFailedException`, and a logger transport failure produces `CoordinatedOperationReportingFailedException` while retaining the classified database failure.
 
+## Long-running runtimes
+
+In a long-running runtime, such as FrankenPHP worker mode, one PHP process serves many requests and holds one `SafeMySQL` connection for its whole life. MySQL closes idle connections after `wait_timeout`, so a connection that worked for one request can be gone by the next.
+
+`SafeMySqlDatabaseStrategy` implements `PHPNomad\Di\Interfaces\CanReset` (from `phpnomad/di` 2.1), and so does `SafeMySqlCoordinatedDatabaseStrategy`. When the container resets its objects between requests, `reset()` does the following:
+
+- It runs one query that checks the connection is alive and whether a transaction is open. A healthy connection stays open and no reconnect happens.
+- If the server dropped the connection, it opens a new `SafeMySQL` connection.
+- If a transaction is still open, it rolls the transaction back.
+- It clears the query log that `SafeMySQL` keeps, because that log holds the last request's SQL.
+
+To let `reset()` reopen a dropped connection, pass the same options array you gave `SafeMySQL` as the second constructor argument. Pass a `LoggerStrategy` as the third argument (the coordinated strategy keeps its logger as the second argument and takes the options third) to get a warning when `reset()` reconnects or rolls back a transaction.
+
+```php
+$options = ['host' => '127.0.0.1', 'user' => 'myapp', 'pass' => 'secret', 'db' => 'myapp'];
+
+$container->bindFactory(
+    DatabaseStrategy::class,
+    fn() => new SafeMySqlDatabaseStrategy(new SafeMySQL($options), $options)
+);
+```
+
+Without the options, a dropped connection stays dropped and the next query fails with the driver's error. The options must hold host and credentials. A `mysqli` object passed to SafeMySQL through its `mysqli` option cannot be reopened.
+
+The open-transaction check reads `performance_schema`, which MySQL 8 turns on by default. If it is off, `reset()` still rolls back, but it cannot log the rollback.
+
+Nothing changes in runtimes that start each request in a fresh process, because they never call `reset()`.
+
 ## Documentation
 
 Framework docs live at [phpnomad.com](https://phpnomad.com). For the underlying library, see the [SafeMySQL repository](https://github.com/colshrapnel/safemysql) and its placeholder reference.

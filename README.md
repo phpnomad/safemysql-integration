@@ -97,7 +97,7 @@ In a long-running runtime, such as FrankenPHP worker mode, one PHP process serve
 `SafeMySqlDatabaseStrategy` implements `PHPNomad\Di\Interfaces\CanReset` (from `phpnomad/di` 2.1), and so does `SafeMySqlCoordinatedDatabaseStrategy`. When the container resets its objects between requests, `reset()` does the following:
 
 - It runs one query that checks the connection is alive and whether a transaction is open. A healthy connection stays open and no reconnect happens.
-- If the server dropped the connection, it opens a new `SafeMySQL` connection.
+- If the server dropped the connection, it opens a new connection and swaps it into the same `SafeMySQL` object. Every class that holds that object, such as `SafeMySqlAtomicOperationStrategy` or your own bindings, uses the new connection.
 - If a transaction is still open, it rolls the transaction back.
 - It clears the query log that `SafeMySQL` keeps, because that log holds the last request's SQL.
 

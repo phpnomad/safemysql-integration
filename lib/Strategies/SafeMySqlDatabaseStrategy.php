@@ -106,7 +106,22 @@ class SafeMySqlDatabaseStrategy implements DatabaseStrategy, CanReset
         }
 
         try {
-            $this->db = new SafeMySQL($this->options);
+            // Swap the connection inside the existing SafeMySQL object. Other
+            // holders of that object, such as the atomic operation strategy
+            // and the application's own binding, then see the new connection.
+            $fresh = new SafeMySQL($this->options);
+            \Closure::bind(static function (SafeMySQL $target, SafeMySQL $source): void {
+                $old = $target->conn;
+                $target->conn = $source->conn;
+                $target->stats = [];
+                if ($old instanceof mysqli) {
+                    try {
+                        $old->close();
+                    } catch (Throwable) {
+                        // The old connection is already dead.
+                    }
+                }
+            }, null, SafeMySQL::class)($this->db, $fresh);
         } catch (Throwable $failure) {
             // Keep the dead connection. The next query fails with its own error.
             $this->warn('Could not reopen the database connection: ' . $failure->getMessage());

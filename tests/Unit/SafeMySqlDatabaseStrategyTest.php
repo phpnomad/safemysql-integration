@@ -58,7 +58,7 @@ class SafeMySqlDatabaseStrategyTest extends TestCase
             ->andReturn([['id' => 1, 'name' => 'test']]);
 
         $this->db->shouldReceive('query')
-            ->with('SELECT * FROM users')
+            ->with('?p', 'SELECT * FROM users')
             ->andReturn($mockResult);
 
         $result = $this->strategy->query('SELECT * FROM users');
@@ -69,7 +69,7 @@ class SafeMySqlDatabaseStrategyTest extends TestCase
     public function test_query_returns_affected_rows_for_update(): void
     {
         $this->db->shouldReceive('query')
-            ->with("UPDATE users SET name = 'foo' WHERE id = 1")
+            ->with('?p', "UPDATE users SET name = 'foo' WHERE id = 1")
             ->andReturn(true);
 
         $this->db->shouldReceive('affectedRows')
